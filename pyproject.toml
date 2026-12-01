@@ -2,6 +2,8 @@
 name = "whatsapp-business-ai-bot"
 version = "2.0.0"
 requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Tushar" }]
 dependencies = [
     "flask>=3.0",
     "gunicorn>=22.0",

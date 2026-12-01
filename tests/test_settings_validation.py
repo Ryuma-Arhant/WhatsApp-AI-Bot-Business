@@ -64,7 +64,7 @@ def test_owner_number_is_normalised_to_digits():
 
 
 def test_unknown_llm_engine_fails():
-    result = _run({"LLM_ENGINE": "anthropic", "GEMINI_API_KEY": "x"})
+    result = _run({"LLM_ENGINE": "not-a-real-engine", "GEMINI_API_KEY": "x"})
     assert result.returncode != 0
     assert "Unknown LLM_ENGINE" in result.stderr
 

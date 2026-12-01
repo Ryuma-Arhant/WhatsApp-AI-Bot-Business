@@ -34,7 +34,7 @@ def test_upsert_conversation_updates_pending_flag():
 
 
 def test_mark_not_pending_clears_flag():
-    upsert_conversation(CONN, "222", 1, "Tushar", None, pending=True)
+    upsert_conversation(CONN, "222", 1, "Arhan", None, pending=True)
     mark_not_pending(CONN, "222")
     rows = get_all_pending()
     assert not any(r["chat_id"] == "222" for r in rows)

@@ -167,3 +167,8 @@ core/llm/                 Gemini / OpenAI / Groq providers + fallback engine
 database/                 SQLite schema and repositories
 deploy/                   Caddy (HTTPS) config and DB backup script
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE). Copyright (c) 2026 Misha Topchilo (original
+Telegram bot) and Tushar (WhatsApp version).

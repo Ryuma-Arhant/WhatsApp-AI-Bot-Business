@@ -1,0 +1,13 @@
+[project]
+name = "whatsapp-business-ai-bot"
+version = "2.0.0"
+requires-python = ">=3.11"
+dependencies = [
+    "flask>=3.0",
+    "gunicorn>=22.0",
+    "requests>=2.31.0",
+    "python-dotenv>=1.0.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

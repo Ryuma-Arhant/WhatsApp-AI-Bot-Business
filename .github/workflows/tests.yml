@@ -1,0 +1,58 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# Least-privilege token: the workflow only reads the repository.
+permissions:
+  contents: read
+
+# Cancel a running run when new commits are pushed to the same ref/PR.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    # Skip draft PRs; push to main always runs
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
+
+    env:
+      WHATSAPP_TOKEN: fake_wa_token
+      WHATSAPP_PHONE_NUMBER_ID: "1000000001"
+      WHATSAPP_APP_SECRET: fake_app_secret
+      WHATSAPP_VERIFY_TOKEN: fake_verify_token
+      OWNER_WHATSAPP_NUMBER: "15550001111"
+      LLM_ENGINE: openai
+      OPENAI_API_KEY: fake_openai_key
+      GROQ_API_KEY: fake_groq_key
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt', 'requirements-dev.txt') }}
+          restore-keys: ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      - name: Run tests
+        run: pytest tests/ -v

@@ -1,0 +1,5 @@
+# Caddy terminates HTTPS (automatic Let's Encrypt certificate) and forwards
+# to the bot. Meta only delivers webhooks to valid HTTPS URLs.
+{$DOMAIN} {
+	reverse_proxy bot:8080
+}

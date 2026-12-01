@@ -1,0 +1,11 @@
+services:
+  business-bot:
+    container_name: whatsapp-business-bot
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data

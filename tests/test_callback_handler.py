@@ -50,7 +50,7 @@ def test_template_send_delivers_and_records(client, monkeypatch):
     cancelled = []
     monkeypatch.setattr(callback_handler, "_cancel_debounce", lambda key: cancelled.append(key))
     upsert_template(OWNER_ID, "hello", "Hi there!")
-    upsert_conversation(CONN, CHAT, CHAT, "Anna", None, pending=True)
+    upsert_conversation(CONN, CHAT, CHAT, "Tushar", None, pending=True)
 
     handle_owner_action(client, f"tpl_send:{_template_id('hello')}:{CHAT}")
 

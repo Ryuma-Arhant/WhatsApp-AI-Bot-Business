@@ -44,7 +44,7 @@ def _owner_notification(client):
 
 def test_message_ignored_when_connection_missing():
     client = FakeClient(phone_number_id="no-such-number")
-    handle_customer_message(client, CHAT, "Anna", "hi")
+    handle_customer_message(client, CHAT, "Tushar", "hi")
     assert client.sent == []
     assert get_message_count("no-such-number", CHAT) == 0
 
@@ -52,13 +52,13 @@ def test_message_ignored_when_connection_missing():
 def test_message_ignored_when_connection_inactive():
     upsert_connection(CONN, OWNER_ID, can_reply=True, is_active=False)
     client = FakeClient()
-    handle_customer_message(client, CHAT, "Anna", "hi")
+    handle_customer_message(client, CHAT, "Tushar", "hi")
     assert client.sent == []
     assert get_message_count(CONN, CHAT) == 0
 
 
 def test_owner_echo_saves_owner_message_and_clears_pending(client, monkeypatch):
-    upsert_conversation(CONN, CHAT, CHAT, "Anna", None, pending=True)
+    upsert_conversation(CONN, CHAT, CHAT, "Tushar", None, pending=True)
     cancelled = []
     _always(monkeypatch, "_cancel_debounce", lambda key: cancelled.append(key))
 
@@ -79,7 +79,7 @@ def test_owner_echo_saves_owner_message_and_clears_pending(client, monkeypatch):
 def test_customer_message_within_hours_no_autoreply_notifies_pending(client, monkeypatch):
     _always(monkeypatch, "classify_message", lambda text: "inquiry")
 
-    handle_customer_message(client, CHAT, "Anna", "Do you have this?")
+    handle_customer_message(client, CHAT, "Tushar", "Do you have this?")
 
     assert len(client.sent) == 1
     kind, to, payload = client.sent[0]
@@ -87,7 +87,7 @@ def test_customer_message_within_hours_no_autoreply_notifies_pending(client, mon
     assert kind == "buttons"
     assert "⏳ Awaiting your reply" in payload["text"]
     assert "Inquiry" in payload["text"]
-    assert "Anna (+15557770000)" in payload["text"]
+    assert "Tushar (+15557770000)" in payload["text"]
     assert (f"ar_now:{CHAT}", "🤖 AI reply") in payload["buttons"]
 
 
@@ -97,7 +97,7 @@ def test_notification_offers_template_button_when_templates_exist(client, monkey
     upsert_template(OWNER_ID, "hello", "Hi!")
     _always(monkeypatch, "classify_message", lambda text: "inquiry")
 
-    handle_customer_message(client, CHAT, "Anna", "hi")
+    handle_customer_message(client, CHAT, "Tushar", "hi")
 
     _, payload = client.last_to(OWNER_ID)
     assert (f"tpl_list:{CHAT}", "📝 Template") in payload["buttons"]
@@ -114,7 +114,7 @@ def test_customer_message_blocked_when_connection_cannot_reply(monkeypatch):
 
     _always(monkeypatch, "generate_reply", boom)
 
-    handle_customer_message(client, CHAT, "Anna", "Do you have this?")
+    handle_customer_message(client, CHAT, "Tushar", "Do you have this?")
 
     assert "⏳ Awaiting your reply" in _owner_notification(client)
 
@@ -143,7 +143,7 @@ def test_autoreply_on_generates_and_sends_reply(client, monkeypatch):
     _always(monkeypatch, "classify_message", lambda text: "inquiry")
     _always(monkeypatch, "generate_reply", lambda *a, **kw: "Yes, we have it!")
 
-    handle_customer_message(client, CHAT, "Anna", "Do you have this?")
+    handle_customer_message(client, CHAT, "Tushar", "Do you have this?")
 
     assert client.texts_to(CHAT) == ["Yes, we have it!"]
     history = get_conversation_history(CONN, CHAT)
@@ -169,7 +169,7 @@ def test_autoreply_records_sent_id_so_its_echo_is_ignored(client, monkeypatch):
 
     client.send_text = capture
 
-    handle_customer_message(client, CHAT, "Anna", "hi")
+    handle_customer_message(client, CHAT, "Tushar", "hi")
 
     assert sent_ids and claim_message(sent_ids[0]) is False  # already claimed
 
@@ -180,7 +180,7 @@ def test_autoreply_fires_outside_business_hours_even_when_off(client, monkeypatc
     _always(monkeypatch, "classify_message", lambda text: "inquiry")
     _always(monkeypatch, "generate_reply", lambda *a, **kw: "We're closed, but here's an answer.")
 
-    handle_customer_message(client, CHAT, "Anna", "Are you open?")
+    handle_customer_message(client, CHAT, "Tushar", "Are you open?")
 
     assert client.texts_to(CHAT) == ["We're closed, but here's an answer."]
 
@@ -191,7 +191,7 @@ def test_autoreply_ai_failure_notifies_owner_and_keeps_pending(client, monkeypat
     _always(monkeypatch, "classify_message", lambda text: "inquiry")
     _always(monkeypatch, "generate_reply", lambda *a, **kw: None)
 
-    handle_customer_message(client, CHAT, "Anna", "Do you have this?")
+    handle_customer_message(client, CHAT, "Tushar", "Do you have this?")
 
     assert client.texts_to(CHAT) == []
     assert "⚠️ AI unavailable" in _owner_notification(client)
@@ -209,7 +209,7 @@ def test_autoreply_exception_is_treated_as_failure(client, monkeypatch):
 
     _always(monkeypatch, "generate_reply", boom)
 
-    handle_customer_message(client, CHAT, "Anna", "Do you have this?")
+    handle_customer_message(client, CHAT, "Tushar", "Do you have this?")
 
     assert "⚠️ AI unavailable" in _owner_notification(client)
 
@@ -222,7 +222,7 @@ def test_autoreply_send_failure_is_swallowed_and_reported_as_not_replied(monkeyp
     _always(monkeypatch, "generate_reply", lambda *a, **kw: "Yes, we have it!")
 
     client = FakeClient(fail_for=CHAT)
-    handle_customer_message(client, CHAT, "Anna", "Do you have this?")
+    handle_customer_message(client, CHAT, "Tushar", "Do you have this?")
 
     history = get_conversation_history(CONN, CHAT)
     assert all(r["role"] != "assistant" for r in history)
@@ -234,7 +234,7 @@ def test_owner_notification_failure_does_not_raise(monkeypatch):
     _always(monkeypatch, "classify_message", lambda text: "inquiry")
 
     client = FakeClient(fail_for=OWNER_ID)
-    handle_customer_message(client, CHAT, "Anna", "Hi!")
+    handle_customer_message(client, CHAT, "Tushar", "Hi!")
 
     assert client.sent == []
 
@@ -248,7 +248,7 @@ def test_owner_window_closed_falls_back_to_template(monkeypatch):
     _always(monkeypatch, "classify_message", lambda text: "inquiry")
 
     client = FakeClient(fail_for=OWNER_ID, fail_code=REENGAGEMENT_ERROR_CODE)
-    handle_customer_message(client, CHAT, "Anna", "Hi!\nAre you open?")
+    handle_customer_message(client, CHAT, "Tushar", "Hi!\nAre you open?")
 
     kind, payload = client.last_to(OWNER_ID)
     assert kind == "template"
@@ -269,7 +269,7 @@ def test_autoreply_schedules_debounced_reply_by_default(client, monkeypatch):
     scheduled = []
     _always(monkeypatch, "_schedule_debounce", lambda key, seconds, cb: scheduled.append((key, seconds, cb)))
 
-    handle_customer_message(client, CHAT, "Anna", "Do you have this?")
+    handle_customer_message(client, CHAT, "Tushar", "Do you have this?")
 
     assert len(scheduled) == 1
     key, seconds, _ = scheduled[0]
@@ -285,7 +285,7 @@ def test_debounced_reply_fires_after_quiet_period(client, monkeypatch):
     _always(monkeypatch, "generate_reply", lambda *a, **kw: "Yes, we have it!")
     _always(monkeypatch, "_schedule_debounce", lambda key, seconds, cb: cb())
 
-    handle_customer_message(client, CHAT, "Anna", "Do you have this?")
+    handle_customer_message(client, CHAT, "Tushar", "Do you have this?")
 
     assert client.texts_to(CHAT) == ["Yes, we have it!"]
     assert get_conversation_history(CONN, CHAT)[-1]["role"] == "assistant"
@@ -308,7 +308,7 @@ def test_debounce_collapses_burst_into_one_reply(client, monkeypatch):
     _always(monkeypatch, "_schedule_debounce", lambda key, seconds, cb: scheduled.append(cb))
 
     for text in ("msg one", "msg two", "msg three"):
-        handle_customer_message(client, CHAT, "Anna", text)
+        handle_customer_message(client, CHAT, "Tushar", text)
 
     assert len(scheduled) == 3
     assert client.texts_to(CHAT) == []
@@ -356,7 +356,7 @@ def test_send_debounced_reply_noop_when_connection_inactive():
 
 
 def test_style_not_analyzed_below_threshold(monkeypatch):
-    upsert_conversation(CONN, CHAT, CHAT, "Anna", None, pending=True)
+    upsert_conversation(CONN, CHAT, CHAT, "Tushar", None, pending=True)
 
     calls = []
     _always(monkeypatch, "analyze_style", lambda history: calls.append(1) or "should not be used")
@@ -367,7 +367,7 @@ def test_style_not_analyzed_below_threshold(monkeypatch):
 
 def test_style_analyzed_once_threshold_reached(monkeypatch):
     for _ in range(5):
-        upsert_conversation(CONN, CHAT, CHAT, "Anna", None, pending=True)
+        upsert_conversation(CONN, CHAT, CHAT, "Tushar", None, pending=True)
     save_message(CONN, CHAT, "user", "hi")
     save_message(CONN, CHAT, "owner", "hello")
 
@@ -380,7 +380,7 @@ def test_style_analyzed_once_threshold_reached(monkeypatch):
 
 def test_style_uses_cache_when_below_reanalysis_interval(monkeypatch):
     for _ in range(5):
-        upsert_conversation(CONN, CHAT, CHAT, "Anna", None, pending=True)
+        upsert_conversation(CONN, CHAT, CHAT, "Tushar", None, pending=True)
     save_contact_style(CHAT, CONN, "Cached style.", 5)
 
     calls = []
@@ -392,7 +392,7 @@ def test_style_uses_cache_when_below_reanalysis_interval(monkeypatch):
 
 def test_style_reanalyzes_after_interval(monkeypatch):
     for _ in range(25):
-        upsert_conversation(CONN, CHAT, CHAT, "Anna", None, pending=True)
+        upsert_conversation(CONN, CHAT, CHAT, "Tushar", None, pending=True)
     save_contact_style(CHAT, CONN, "Old style.", 5)
 
     _always(monkeypatch, "analyze_style", lambda history: "New style.")
@@ -403,7 +403,7 @@ def test_style_reanalyzes_after_interval(monkeypatch):
 
 def test_style_falls_back_to_cache_when_reanalysis_fails(monkeypatch):
     for _ in range(25):
-        upsert_conversation(CONN, CHAT, CHAT, "Anna", None, pending=True)
+        upsert_conversation(CONN, CHAT, CHAT, "Tushar", None, pending=True)
     save_contact_style(CHAT, CONN, "Old style.", 5)
 
     _always(monkeypatch, "analyze_style", lambda history: None)

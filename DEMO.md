@@ -85,7 +85,7 @@ Hi! Do you have chocolate cake today?
 
 **Phone A** receives:
 ```
-💬 *Anna (+1555…)*
+💬 *Tushar (+1555…)*
 _Inquiry_
 ────────────
 Hi! Do you have chocolate cake today?

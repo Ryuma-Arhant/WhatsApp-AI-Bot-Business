@@ -12,29 +12,29 @@ CONN = "conn-1"
 
 
 def test_upsert_conversation_creates_row_with_count_one():
-    upsert_conversation(CONN, "111", 1, "Anna", "anna", pending=True)
+    upsert_conversation(CONN, "111", 1, "Tushar", "anna", pending=True)
     assert get_message_count(CONN, "111") == 1
 
 
 def test_upsert_conversation_increments_count_on_repeat():
-    upsert_conversation(CONN, "111", 1, "Anna", "anna", pending=True)
-    upsert_conversation(CONN, "111", 1, "Anna", "anna", pending=True)
-    upsert_conversation(CONN, "111", 1, "Anna", "anna", pending=True)
+    upsert_conversation(CONN, "111", 1, "Tushar", "anna", pending=True)
+    upsert_conversation(CONN, "111", 1, "Tushar", "anna", pending=True)
+    upsert_conversation(CONN, "111", 1, "Tushar", "anna", pending=True)
     assert get_message_count(CONN, "111") == 3
 
 
 def test_upsert_conversation_updates_pending_flag():
-    upsert_conversation(CONN, "111", 1, "Anna", "anna", pending=True)
+    upsert_conversation(CONN, "111", 1, "Tushar", "anna", pending=True)
     rows = get_all_pending()
     assert any(r["chat_id"] == "111" for r in rows)
 
-    upsert_conversation(CONN, "111", 1, "Anna", "anna", pending=False)
+    upsert_conversation(CONN, "111", 1, "Tushar", "anna", pending=False)
     rows = get_all_pending()
     assert not any(r["chat_id"] == "111" for r in rows)
 
 
 def test_mark_not_pending_clears_flag():
-    upsert_conversation(CONN, "222", 1, "Bob", None, pending=True)
+    upsert_conversation(CONN, "222", 1, "Tushar", None, pending=True)
     mark_not_pending(CONN, "222")
     rows = get_all_pending()
     assert not any(r["chat_id"] == "222" for r in rows)
@@ -100,7 +100,7 @@ def test_get_message_count_zero_for_unknown_conversation():
 
 
 def test_get_today_stats_counts_by_role():
-    upsert_conversation(CONN, "600", 1, "Anna", None, pending=True)
+    upsert_conversation(CONN, "600", 1, "Tushar", None, pending=True)
     save_message(CONN, "600", "user", "question one")
     save_message(CONN, "600", "user", "question two")
     save_message(CONN, "600", "assistant", "reply one")

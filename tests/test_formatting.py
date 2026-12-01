@@ -7,7 +7,7 @@ from utils.formatting import (
 
 
 def test_format_contact():
-    assert format_contact("Anna", "15551234") == "Anna (+15551234)"
+    assert format_contact("Tushar", "15551234") == "Tushar (+15551234)"
     assert format_contact(None, "15551234") == "+15551234"
     assert format_contact("  ", "15551234") == "+15551234"
 
@@ -20,19 +20,19 @@ def test_notification_statuses():
 
 
 def test_notification_classification_and_bold_name():
-    text = format_notification("Anna", "1555", "I want to order", "order", False)
-    assert text.startswith("🛒 *Anna (+1555)*")
+    text = format_notification("Tushar", "1555", "I want to order", "order", False)
+    assert text.startswith("🛒 *Tushar (+1555)*")
     assert "_Order_" in text
 
 
 def test_notification_unknown_classification_defaults():
-    text = format_notification("Anna", "1555", "x", "weird", False)
+    text = format_notification("Tushar", "1555", "x", "weird", False)
     assert text.startswith("📨")
     assert "_Message_" in text
 
 
 def test_notification_truncates_long_text():
-    text = format_notification("Anna", "1555", "a" * 500, "other", False)
+    text = format_notification("Tushar", "1555", "a" * 500, "other", False)
     assert "a" * 300 + "..." in text
     assert "a" * 301 not in text
 

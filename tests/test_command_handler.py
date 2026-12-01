@@ -37,7 +37,7 @@ def test_status_without_connection(client):
 
 def test_status_with_connection_and_stats(client):
     upsert_connection(PHONE_NUMBER_ID, OWNER_ID, can_reply=True, is_active=True)
-    upsert_conversation(PHONE_NUMBER_ID, "1555", "1555", "Anna", None, pending=True)
+    upsert_conversation(PHONE_NUMBER_ID, "1555", "1555", "Tushar", None, pending=True)
     save_message(PHONE_NUMBER_ID, "1555", "user", "hi")
 
     text = _run(client, "/status")
@@ -99,8 +99,8 @@ def test_context_accepts_multiline_text(client):
 
 def test_pending(client):
     assert "No chats" in _run(client, "/pending")
-    upsert_conversation(PHONE_NUMBER_ID, "1555", "1555", "Anna (+1555)", None, pending=True)
-    assert "Anna (+1555)" in _run(client, "/pending")
+    upsert_conversation(PHONE_NUMBER_ID, "1555", "1555", "Tushar (+1555)", None, pending=True)
+    assert "Tushar (+1555)" in _run(client, "/pending")
 
 
 def test_template_add_list_del(client):

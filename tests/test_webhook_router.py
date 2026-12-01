@@ -37,11 +37,11 @@ def test_extract_text_variants():
 
 
 def test_customer_message_is_saved_and_owner_notified(client):
-    process_webhook(client, messages_payload([text_message(CUSTOMER, "Hello!")], contacts=[(CUSTOMER, "Anna")]))
+    process_webhook(client, messages_payload([text_message(CUSTOMER, "Hello!")], contacts=[(CUSTOMER, "Tushar")]))
 
     assert get_conversation_history(CONN, CUSTOMER)[-1]["text"] == "Hello!"
     _, payload = client.last_to(OWNER_ID)
-    assert "Anna (+15557770000)" in payload["text"]
+    assert "Tushar (+15557770000)" in payload["text"]
 
 
 def test_duplicate_delivery_is_processed_once(client):

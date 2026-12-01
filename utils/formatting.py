@@ -24,7 +24,7 @@ _DIVIDER = "────────────"
 
 
 def format_contact(name: str | None, wa_id: str) -> str:
-    """'Anna (+15551234567)', or just the number when no profile name is known."""
+    """'Tushar (+15551234567)', or just the number when no profile name is known."""
     phone = f"+{wa_id}"
     name = (name or "").strip()
     return f"{name} ({phone})" if name else phone
